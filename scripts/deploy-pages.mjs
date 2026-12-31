@@ -7,14 +7,14 @@
  * built site to `gh-pages`. Authentication uses your existing git credentials for `origin`
  * (for example, the gh CLI credential helper).
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
+const run = (cmd, args, cwd, extra = {}) => execFileSync(cmd, args, { cwd, stdio: 'inherit', ...extra });
 
 const gitValue = (args) => {
   try {
@@ -33,7 +33,12 @@ const userName = gitValue(['config', '--get', 'user.name']);
 const userEmail = gitValue(['config', '--get', 'user.email']);
 
 // 1. Build the production bundle into dist/
-run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], projectRoot);
+// (On Windows npm is a .cmd shim, which Node can only spawn through a shell.)
+if (process.platform === 'win32') {
+  execSync('npm run build', { cwd: projectRoot, stdio: 'inherit' });
+} else {
+  run('npm', ['run', 'build'], projectRoot);
+}
 
 // 2. Publish dist/ as a fresh commit on the gh-pages branch
 const publishDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alu-gh-pages-'));
