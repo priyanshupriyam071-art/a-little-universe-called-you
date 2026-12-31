@@ -282,9 +282,28 @@ The output is a static folder (`dist/`), so any host works.
 ### Anywhere else
 
 Run `npm run build` and upload the contents of `dist/` to GitHub Pages, Cloudflare Pages,
-Firebase Hosting, a VPS or a subfolder on your own site. If you host under a subpath
-(e.g. `example.com/her-birthday/`), set `base: '/her-birthday/'` in `vite.config.js` and
-prefix asset paths in `personalData.js` accordingly.
+Firebase Hosting, a VPS or a subfolder on your own site. The site is currently configured
+for a GitHub Pages project site at `/a-little-universe-called-you/` via `base` in
+`vite.config.js`; public-folder asset paths in `personalData.js` are written from the site
+root (`/images/...`) and automatically prefixed with that base at runtime. If you host
+under a different subpath (e.g. `example.com/her-birthday/`) or on a custom domain, change
+`base` in `vite.config.js` to match — and update the absolute `og:` / `twitter:` URLs in
+`index.html` if you move domains.
+
+### GitHub Pages
+
+The live site is at `https://priyanshupriyam071-art.github.io/a-little-universe-called-you/`,
+served from the `gh-pages` branch (repository **Settings → Pages → Build and deployment →
+Source: Deploy from a branch**, branch `gh-pages`, folder `/ (root)`).
+
+`main` holds the source; `gh-pages` holds the built `dist/` output. To publish an update:
+
+```bash
+npm run deploy
+```
+
+That builds the site and force-pushes the contents of `dist/` (including `.nojekyll`) to
+`gh-pages` via `scripts/deploy-pages.mjs`.
 
 Large MP3s/videos are served as plain static files; if a host limits file size, compress
 or use a lower bitrate.

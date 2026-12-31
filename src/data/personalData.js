@@ -23,7 +23,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-export const personalData = {
+const rawPersonalData = {
   /* ── 01 · Who this is for ─────────────────────────────────────────────── */
   name: "Ishu",
   nickname: "My Love",
@@ -816,6 +816,27 @@ export const personalData = {
     introNote: "This universe hides a few little secrets. Keep your eyes open.",
   },
 };
+
+/**
+ * Asset paths in this file are written from the site root (e.g. "/images/us-01.jpg").
+ * Prefix them with Vite's base URL so the site also works when hosted from a subpath,
+ * such as a GitHub Pages project site (https://<user>.github.io/<repo>/).
+ */
+const ASSET_PATH = /^\/(?:images|music|videos)\//;
+const withAssetBase = (value) => {
+  if (typeof value === "string") {
+    return ASSET_PATH.test(value) ? `${import.meta.env.BASE_URL}${value.slice(1)}` : value;
+  }
+  if (Array.isArray(value)) return value.map(withAssetBase);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nested]) => [key, withAssetBase(nested)]),
+    );
+  }
+  return value;
+};
+
+export const personalData = withAssetBase(rawPersonalData);
 
 /** Replace {name}, {nickname}, {days} tokens with values from the config. */
 export function fillTokens(text, extra = {}) {
